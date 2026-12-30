@@ -1,0 +1,18 @@
+第三方库本地化与二次开发修改说明
+==================================
+
+1. vendor/qr-code-styling.js （基于 kozakdenys/qr-code-styling 1.9.2，MIT）
+   修改位置：内置 qrcode-generator 的 factory.stringToBytes 默认实现。
+   原始实现：按 charCodeAt(i) & 0xFF 逐字符截断，中文 / Emoji 会被错误编码为
+              单字节，导致扫码器（含 jsQR）无法正确解析非 ASCII 内容。
+   修改内容：改为标准 UTF-8 字节序列编码，并正确处理 UTF-16 代理对（Emoji）。
+   目的：让中文、日文、Emoji 等 Unicode 内容生成符合 ISO/IEC 18004 UTF-8 约定的
+         标准二维码，可被手机相机与 jsQR 正确识别。
+   许可：原库 MIT 许可证见 vendor/LICENSE-qr-code-styling.txt；
+         内置 qrcode-generator 1.5.2 许可证见 vendor/LICENSE-qrcode-generator.txt。
+
+2. 其他文件均为原样复制，未作修改：
+   - vendor/jsQR.js              （cozmo/jsQR 1.4.0，Apache-2.0）
+   - vendor/jszip.min.js         （Stuk/jszip 3.10.2，MIT OR GPL-3.0-or-later，本项目选用 MIT）
+
+3. 本项目自研代码位于 index.html、css/、js/，遵循 MIT 许可证。

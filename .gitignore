@@ -1,0 +1,32 @@
+# 二进制产物、工具链与同步副本（不入库）
+*.exe
+*.apk
+*.zip
+*.blockmap
+*.keystore
+*.jks
+*.miora
+*.log
+.DS_Store
+Thumbs.db
+
+**/node_modules/
+**/.gradle/
+tools/
+
+exe/dist/
+exe/release/
+exe/app/
+
+android/toolchain/
+android/gradle-home/
+android/www/
+android/android/.gradle/
+android/android/app/build/
+android/android/app/src/main/assets/public/
+
+# 私人联系方式、本地凭证
+cnf
+*.cnf
+local.properties
+**/local.properties

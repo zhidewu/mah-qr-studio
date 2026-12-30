@@ -1,0 +1,63 @@
+<view class="page">
+  <!-- 与安卓原生「关于」页一致 -->
+  <view class="card">
+    <view class="app-about-hero">
+      <image class="app-about-icon" src="/assets/icon.png" mode="aspectFit" />
+      <view class="app-about-name">
+        <strong>码绘 QR Studio</strong>
+        <span>本地创意二维码工具</span>
+      </view>
+      <text class="app-version">v1.3.3</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="settings-group-title">隐私与权限</view>
+    <view class="settings-row">
+      <view class="settings-row-icon">安</view>
+      <view class="settings-row-main"><strong>纯本地运行</strong><span>生成与解码均在本机完成，内容不上传</span></view>
+    </view>
+    <view class="settings-row">
+      <view class="settings-row-icon">网</view>
+      <view class="settings-row-main"><strong>无联网行为</strong><span>无广告、无统计、无第三方追踪</span></view>
+    </view>
+    <view class="settings-row">
+      <view class="settings-row-icon">相</view>
+      <view class="settings-row-main"><strong>相机权限</strong><span>仅在摄像头扫码时使用，可拒绝</span></view>
+    </view>
+    <view class="settings-row">
+      <view class="settings-row-icon">册</view>
+      <view class="settings-row-main"><strong>相册读取</strong><span>仅本机选图与保存，不分享</span></view>
+    </view>
+    <view class="settings-row">
+      <view class="settings-row-icon">链</view>
+      <view class="settings-row-main"><strong>扫码链接保护</strong><span>只展示结果，不自动打开外部链接</span></view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="settings-group-title">关于</view>
+    <view class="settings-row" bindtap="toggleLicense">
+      <view class="settings-row-icon">协</view>
+      <view class="settings-row-main"><strong>许可协议</strong><span>非商用免费 · 商用需授权</span></view>
+      <text class="settings-chevron">›</text>
+    </view>
+    <view wx:if="{{licenseOpen}}" class="settings-license">
+      <view class="settings-license-row"><text>本项目自研代码</text><em>非商用免费</em></view>
+      <text class="settings-license-note">商用须事先联系作者获取书面授权，联系方式请通过项目发布渠道获取。</text>
+      <view class="settings-license-row"><text>qrcode-generator 1.5.2</text><em>MIT</em></view>
+      <view class="settings-license-row"><text>jsQR 1.4.0</text><em>Apache-2.0</em></view>
+      <text class="settings-license-note">协议与第三方许可证全文随应用打包；「QR Code」为 DENSO WAVE INCORPORATED 注册商标。</text>
+    </view>
+    <view class="settings-row">
+      <view class="settings-row-icon">版</view>
+      <view class="settings-row-main"><strong>版本</strong><span>1.3.3</span></view>
+    </view>
+    <view class="settings-row">
+      <view class="settings-row-icon">作</view>
+      <view class="settings-row-main"><strong>开发者</strong><span>小吴 · 2026</span></view>
+    </view>
+  </view>
+
+  <text class="hint copyright">© 2026 小吴 · 让每一次扫码，都既好看又安心。</text>
+</view>

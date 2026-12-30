@@ -1,0 +1,55 @@
+码绘 QR Studio 许可协议
+（非商用免费 · 商用需另行授权）
+
+Copyright (c) 2026 小吴
+
+本协议适用于「码绘 QR Studio」的本项目自研代码、文档、设计及配套资源（以下统称"本软件"）。
+本软件不是 OSI 认证的开源许可证，采用"非商用免费 + 商用授权"的双轨许可方式。
+
+一、非商业使用授权（免费）
+作者免费授予任何个人与组织以下权利，仅限非商业用途：
+1. 使用、复制、修改、合并、发布、分发本软件及其派生作品；
+2. 个人学习、研究、教学、公益、内部非营利评估与自用均属非商业用途；
+3. 分发本软件或其派生作品时，必须保留本版权声明与本协议全文，并注明原作者。
+
+二、商业使用（需事先获得书面授权）
+任何以营利为目的或为商业主体带来利益的使用均属商业用途，包括但不限于：
+1. 销售、订阅、付费分发本软件或其派生版本；
+2. 作为 SaaS、在线服务或商业产品/服务的一部分对外提供；
+3. 嵌入商业软件、硬件、设备或收费项目；
+4. 接受委托基于本软件进行收费定制开发；
+5. 通过广告、引流、赞助等方式变现，或用于企业商业化运营。
+
+商业使用须在使用前联系作者取得书面授权，并约定授权范围与条件；联系方式请通过本项目发布渠道或作者公开的私信渠道获取。
+未经书面授权，不得进行上述任何商业使用。
+
+三、其他限制
+1. 不得删除、遮蔽或篡改本软件中的版权声明、作者署名与本协议文本；
+2. 不得将本软件自研部分以 MIT、Apache-2.0、GPL 等允许自由商用的开源协议重新发布；
+3. 不得将本软件用于违法违规或侵害他人合法权益的用途；
+4. 本协议不授予任何专利、商标或作者姓名背书的使用权。
+
+四、第三方组件
+本软件依赖的第三方库（位于 vendor/ 目录）仍按其各自原始许可证独立授权，
+包括 qr-code-styling（MIT）、qrcode-generator（MIT）、jsQR（Apache-2.0）、JSZip（MIT/GPLv3 双许可，本项目选用 MIT）。
+本协议仅覆盖本项目自研代码，不影响第三方库各自的许可条款与商业使用权利；
+分发时须一并保留 vendor/LICENSE-*.txt 与 vendor/PATCHES.txt。
+「QR Code」为 DENSO WAVE INCORPORATED 注册商标。
+
+五、免责声明
+本软件按"原样"提供，不提供任何明示或默示担保，包括但不限于适销性、特定用途适用性与不侵权保证。
+在任何情况下，作者均不对因使用或无法使用本软件而产生的任何索赔、损失或其他责任负责。
+
+六、联系与变更
+授权咨询、商用合作与许可问题，请通过本项目发布渠道私信作者获取联系方式。
+本协议的后续修订由作者发布，修订不追溯影响已获书面授权的商业使用。
+
+----------------------------------------------------------------------
+English summary (for reference only; the Chinese text above governs):
+Free for personal, educational, research and other non-commercial use,
+provided that the copyright notice and this license are retained.
+Any commercial use — including selling, SaaS, embedding in commercial
+products, paid customization or monetization — requires prior written
+authorization from the author (contact via the project's distribution channel).
+Third-party libraries remain under their own licenses (see vendor/).
+Provided "AS IS" without warranty of any kind.
