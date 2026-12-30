@@ -5,15 +5,32 @@
       <button class="btn-primary" bindtap="scanCode">摄像头扫码</button>
       <button class="btn-soft" bindtap="chooseImage">相册选图</button>
     </view>
-    <text class="hint block">支持链接、Wi-Fi、名片、文本；全部在本机解码，不上传图片，不会自动打开任何链接。</text>
+    <text class="hint block">支持链接、Wi-Fi、名片、日历、坐标、文本；可一次选择多张图片批量识别。全部在本机解码，不上传图片，不会自动打开任何链接。</text>
   </view>
 
   <view class="card" wx:if="{{result}}">
     <view class="section-title">解析结果 · {{result.label}}</view>
     <text wx:if="{{result.source}}" class="hint block">{{result.source}}</text>
+    <text wx:if="{{results.length > 1}}" class="badge">共识别 {{results.length}} 张</text>
+
+    <!-- 二维码原图预览 + 识别位置高亮（与安卓端一致） -->
+    <view wx:if="{{result.imagePath}}" class="result-preview" bindtap="openPreview">
+      <image class="result-thumb" src="{{result.imagePath}}" mode="widthFix" />
+      <view wx:if="{{result.locStyle}}" class="result-loc-box" style="{{result.locStyle}}"></view>
+      <text class="result-preview-tip">点击放大查看原图</text>
+    </view>
+
     <view class="result-content">{{result.value}}</view>
     <button class="btn-primary mt" bindtap="copyResult">复制内容</button>
     <text wx:if="{{result.type === 'url'}}" class="hint block">小程序不支持直接打开外部网页，请复制链接后在浏览器打开，并确认域名可信。</text>
+
+    <view wx:if="{{results.length > 1}}" class="batch-list">
+      <text class="label mt">批量结果</text>
+      <view wx:for="{{results}}" wx:key="index" class="batch-row">
+        <text class="batch-idx">#{{index + 1}} · {{item.label}}</text>
+        <text class="batch-val">{{item.value}}</text>
+      </view>
+    </view>
   </view>
 
   <view class="card empty-card" wx:else>
@@ -23,4 +40,12 @@
   </view>
 
   <canvas type="2d" id="decodeCanvas" class="decode-canvas"></canvas>
+</view>
+
+<!-- 识别成功后的二维码原图放大预览弹窗 -->
+<view wx:if="{{previewImg}}" class="modal-backdrop" bindtap="closePreview">
+  <view class="modal-card" catchtap="noop">
+    <image class="modal-image" src="{{previewImg}}" mode="widthFix" />
+    <text class="hint block">识别成功 · 二维码原图预览</text>
+  </view>
 </view>

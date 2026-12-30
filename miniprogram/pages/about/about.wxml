@@ -7,7 +7,7 @@
         <strong>码绘 QR Studio</strong>
         <span>本地创意二维码工具</span>
       </view>
-      <text class="app-version">v1.3.3</text>
+      <text class="app-version">v1.4.0</text>
     </view>
   </view>
 
@@ -51,7 +51,7 @@
     </view>
     <view class="settings-row">
       <view class="settings-row-icon">版</view>
-      <view class="settings-row-main"><strong>版本</strong><span>1.3.3</span></view>
+      <view class="settings-row-main"><strong>版本</strong><span>1.4.0</span></view>
     </view>
     <view class="settings-row">
       <view class="settings-row-icon">作</view>

@@ -92,3 +92,47 @@
 .safety-line { padding-top: 20rpx; margin-top: 20rpx; border-top: 1rpx solid var(--border); }
 .tips-card .hint { display: block; margin-top: 14rpx; }
 slider { margin: 6rpx 0 10rpx; }
+
+/* 插图裁剪处理器 */
+.modal-backdrop {
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 200;
+  background: rgba(17, 20, 36, .55); display: flex; align-items: center; justify-content: center;
+  padding: 24rpx; box-sizing: border-box;
+}
+.modal-card {
+  width: 100%; max-height: 92vh; overflow-y: auto;
+  background: var(--surface); border-radius: 32rpx; padding: 28rpx;
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, .2); box-sizing: border-box;
+}
+.modal-close { font-size: 44rpx; line-height: 1; color: var(--text-3); padding: 0 8rpx; }
+.crop-stage { position: relative; width: 260px; height: 260px; margin: 12rpx auto 20rpx; }
+.crop-viewport { width: 260px; height: 260px; overflow: hidden; background: var(--surface-3); border-radius: 16rpx; position: relative; }
+.crop-image { position: absolute; transform-origin: center center; }
+.crop-box {
+  position: absolute; left: 0; top: 0; width: 260px; height: 260px;
+  border: 2px solid var(--accent); box-sizing: border-box; pointer-events: none;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.crop-box.is-circle { border-radius: 50%; }
+.crop-box.is-rounded { border-radius: 36px; }
+.crop-box-label {
+  font-size: 20rpx; color: #ffffff; background: rgba(79, 70, 229, .85);
+  padding: 4rpx 14rpx; border-radius: 999rpx; margin-bottom: 12rpx;
+}
+.shape-row { display: flex; gap: 14rpx; }
+.shape-opt {
+  flex: 1; text-align: center; padding: 14rpx 0; border-radius: 16rpx;
+  background: var(--surface-2); border: 1rpx solid var(--border);
+  font-size: 23rpx; font-weight: 600; color: var(--text-2);
+}
+.shape-opt.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.crop-preview-row { display: flex; align-items: center; justify-content: space-between; margin-top: 16rpx; }
+.crop-preview-row .label { margin-bottom: 0; }
+.crop-preview {
+  width: 112rpx; height: 112rpx; border-radius: 16rpx; overflow: hidden;
+  border: 1rpx solid var(--border-strong); background: var(--surface-2);
+}
+.crop-preview.circle { border-radius: 50%; }
+.crop-preview.rounded { border-radius: 20rpx; }
+.crop-preview image { width: 100%; height: 100%; }
+.hidden-canvas { position: fixed; left: -3000rpx; top: 0; width: 256px; height: 256px; }

@@ -174,11 +174,31 @@ function drawFrame(ctx, opts, size) {
   ctx.restore();
 }
 
-function drawBackground(ctx, opts, size) {
+function hexToRgba(hex, alpha) {
+  const h = /^#[0-9a-f]{6}$/i.test(hex || '') ? hex : '#ffffff';
+  const r = parseInt(h.slice(1, 3), 16), g = parseInt(h.slice(3, 5), 16), b = parseInt(h.slice(5, 7), 16);
+  return 'rgba(' + r + ',' + g + ',' + b + ',' + Math.max(0, Math.min(1, alpha)) + ')';
+}
+
+function drawBackground(ctx, opts, size, bgImg) {
   const bg = opts.bg || '#ffffff';
   const bg2 = opts.bg2 || bg;
   ctx.fillStyle = opts.bgGrad ? makeGradient(ctx, bg, bg2, size, opts.gradientAngle) : bg;
   ctx.fillRect(0, 0, size, size);
+  if (bgImg) {
+    // 1:1 居中铺满 + 多重微偏移低透明叠加模拟柔化，再叠加遮罩保证码区对比度
+    const iw = bgImg.width || size, ih = bgImg.height || size, side = Math.min(iw, ih);
+    ctx.save();
+    ctx.globalAlpha = 0.3;
+    for (let i = -2; i <= 2; i++) {
+      const off = i * size * 0.006;
+      ctx.drawImage(bgImg, (iw - side) / 2, (ih - side) / 2, side, side, off, off, size, size);
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = hexToRgba(bg, (opts.bgOverlay == null ? 25 : opts.bgOverlay) / 100);
+    ctx.fillRect(0, 0, size, size);
+    ctx.restore();
+  }
   const mode = opts.bgMode || 'solid';
   if (mode === 'radial') {
     const g = ctx.createRadialGradient(size / 2, size / 2, size * 0.05, size / 2, size / 2, size * 0.62);
@@ -271,6 +291,7 @@ function drawDecorText(ctx, text, x, y, size, opts) {
 
 function drawQR(canvas, ctx, text, opts) {
   return new Promise((resolve, reject) => {
+    const render = bgImg => {
     try {
       if (!text) return reject(new Error('请输入内容'));
       const size = opts.width || 560;
@@ -297,7 +318,7 @@ function drawQR(canvas, ctx, text, opts) {
       const offset = pad;
 
       ctx.clearRect(0, 0, size, size);
-      drawBackground(ctx, opts, size);
+      drawBackground(ctx, opts, size, bgImg);
       drawFrame(ctx, opts, size);
       if (opts.bgQuietPlate) {
         ctx.save();
@@ -362,9 +383,11 @@ function drawQR(canvas, ctx, text, opts) {
             const lx = (size - logoSize) / 2, ly = (size - logoSize) / 2;
             const margin = Math.min(logoSize * 0.2, (opts.logoMargin || 8) * (size / 560));
             ctx.save();
-            roundRectPath(ctx, lx - margin, ly - margin, logoSize + margin * 2, logoSize + margin * 2, logoSize * 0.18);
-            ctx.fillStyle = opts.bg || '#ffffff';
-            ctx.fill();
+            if (opts.logoHideDots !== false) {
+              roundRectPath(ctx, lx - margin, ly - margin, logoSize + margin * 2, logoSize + margin * 2, logoSize * 0.18);
+              ctx.fillStyle = opts.bg || '#ffffff';
+              ctx.fill();
+            }
             roundRectPath(ctx, lx, ly, logoSize, logoSize, logoSize * (opts.logoShape === 'circle' ? 0.5 : 0.14));
             ctx.clip();
             // 1:1 居中裁剪，确保任意比例图片都能完整居中嵌入
@@ -379,6 +402,13 @@ function drawQR(canvas, ctx, text, opts) {
         img.src = logoPath;
       } else finish();
     } catch (err) { reject(err); }
+    };
+    if (opts.bgImagePath) {
+      const bi = canvas.createImage();
+      bi.onload = () => render(bi);
+      bi.onerror = () => render(null);
+      bi.src = opts.bgImagePath;
+    } else render(null);
   });
 }
 
@@ -397,7 +427,7 @@ function decodeFromCanvas(canvas, ctx, imagePath) {
         ctx.drawImage(img, 0, 0, w, h);
         const data = ctx.getImageData(0, 0, w, h);
         const code = jsQR(data.data, w, h, { inversionAttempts: 'attemptBoth' });
-        resolve(code ? code.data : null);
+        resolve(code ? { data: code.data, location: code.location, width: w, height: h } : null);
       } catch (err) { reject(err); }
     };
     img.onerror = () => reject(new Error('图片读取失败'));

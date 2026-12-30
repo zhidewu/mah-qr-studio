@@ -191,6 +191,7 @@
         <view class="upload-inline">
           <button class="btn-soft btn-sm" bindtap="chooseLogo">选择图片</button>
           <text class="link-btn" bindtap="removeLogo">移除插图</text>
+          <text wx:if="{{logoPath}}" class="link-btn" bindtap="openCrop">裁剪插图</text>
           <image wx:if="{{logoPath}}" class="upload-thumb" src="{{logoPath}}" mode="aspectFill" />
           <text class="hint">{{logoPath ? '已裁剪为 1:1' : '未选择'}}</text>
         </view>
@@ -200,7 +201,8 @@
           <text class="label">插图留白 {{logoMargin}}px</text>
           <slider min="0" max="24" value="{{logoMargin}}" activeColor="#4f46e5" bindchange="onField" data-key="logoMargin" />
         </view>
-        <text class="hint block">所有插图均经内置处理器 1:1 居中裁剪，确保稳定嵌入且可扫。</text>
+        <view class="switch-row mt"><text class="label">隐藏插图覆盖范围内的码点</text><switch checked="{{logoHideDots}}" bindchange="onField" data-key="logoHideDots" color="#4f46e5" /></view>
+        <text class="hint block">所有插图均经内置裁剪处理器统一输出 256×256 标准 PNG，确保 100% 嵌入且可扫；裁剪后仍可随时重新调整。</text>
       </view>
     </view>
 
@@ -212,6 +214,16 @@
       <view wx:if="{{blocks.bg}}" class="style-block-body">
         <text class="label">背景类型</text>
         <picker mode="selector" range="{{bgModeNames}}" value="{{bgModeIndex}}" bindchange="onField" data-key="bgModeIndex"><view class="picker">{{bgModeNames[bgModeIndex]}}</view></picker>
+        <view wx:if="{{bgModeIndex === 4}}" class="mt">
+          <view class="upload-inline">
+            <button class="btn-soft btn-sm" bindtap="chooseBgImage">选择背景图</button>
+            <text class="link-btn" bindtap="removeBgImage">移除</text>
+            <image wx:if="{{bgImagePath}}" class="upload-thumb" src="{{bgImagePath}}" mode="aspectFill" />
+          </view>
+          <text class="label mt">遮罩浓度 {{bgOverlay}}%</text>
+          <slider min="0" max="80" value="{{bgOverlay}}" activeColor="#4f46e5" bindchange="onField" data-key="bgOverlay" />
+          <text class="hint">背景图自动柔化并叠加遮罩，保证码区清晰可扫。</text>
+        </view>
         <view class="switch-row mt"><text class="label">为码区添加半透明衬底</text><switch checked="{{bgQuietPlate}}" bindchange="onField" data-key="bgQuietPlate" color="#4f46e5" /></view>
       </view>
     </view>
@@ -281,7 +293,9 @@
         <picker mode="selector" range="{{ecLevels}}" value="{{ecIndex}}" bindchange="onField" data-key="ecIndex"><view class="picker">{{ecLevels[ecIndex]}}</view></picker>
         <text class="label mt">静区留白 {{qrMargin}}px</text>
         <slider min="8" max="48" value="{{qrMargin}}" activeColor="#4f46e5" bindchange="onField" data-key="qrMargin" />
-        <text class="hint block">导出为高清 PNG（2 倍超采样），可直接保存到相册。</text>
+        <text class="label mt">导出格式</text>
+        <picker mode="selector" range="{{exportNames}}" value="{{exportIndex}}" bindchange="onField" data-key="exportIndex"><view class="picker">{{exportNames[exportIndex]}}</view></picker>
+        <text class="hint block">2 倍超采样高清输出，可直接保存到相册。</text>
       </view>
     </view>
 
@@ -297,3 +311,42 @@
     <text class="hint block">识别到链接时只展示结果，不会自动打开；请先确认域名可信。</text>
   </view>
 </view>
+
+<!-- 插图裁剪处理器（与安卓端一致：拖动 1:1 裁剪、缩放、形状、实时预览） -->
+<view wx:if="{{cropOpen}}" class="modal-backdrop" bindtap="cropClose">
+  <view class="modal-card" catchtap="noop">
+    <view class="card-head">
+      <view class="section-title">✂ 插图裁剪处理器</view>
+      <text class="modal-close" bindtap="cropClose">×</text>
+    </view>
+    <view class="crop-stage">
+      <view class="crop-viewport" bindtouchstart="cropTouchStart" bindtouchmove="cropTouchMove" bindtouchend="cropTouchEnd">
+        <image class="crop-image" src="{{cropSrc}}" mode="aspectFit"
+          style="left:{{cropLeft}}px;top:{{cropTop}}px;width:{{cropBaseW}}px;height:{{cropBaseH}}px;transform:translate({{cropX}}px,{{cropY}}px) scale({{cropScale}});" />
+      </view>
+      <view class="crop-box {{cropShape === 'circle' ? 'is-circle' : cropShape === 'square' ? 'is-square' : 'is-rounded'}}">
+        <text class="crop-box-label">1:1 裁剪区 · 拖动调整</text>
+      </view>
+    </view>
+    <view class="crop-controls">
+      <text class="label">裁剪形状</text>
+      <view class="shape-row">
+        <view class="shape-opt {{cropShape === 'rounded' ? 'active' : ''}}" data-shape="rounded" bindtap="setCropShape">圆角方形</view>
+        <view class="shape-opt {{cropShape === 'circle' ? 'active' : ''}}" data-shape="circle" bindtap="setCropShape">圆形</view>
+        <view class="shape-opt {{cropShape === 'square' ? 'active' : ''}}" data-shape="square" bindtap="setCropShape">方形</view>
+      </view>
+      <text class="label mt">缩放 {{cropZoom}}%</text>
+      <slider min="100" max="300" value="{{cropZoom}}" activeColor="#4f46e5" bindchanging="onCropZoom" bindchange="onCropZoom" />
+    </view>
+    <view class="crop-preview-row">
+      <text class="label">效果预览</text>
+      <view class="crop-preview {{cropShape}}"><image wx:if="{{cropPreview}}" src="{{cropPreview}}" mode="aspectFit" /></view>
+    </view>
+    <text class="hint block">统一输出 256×256 标准 PNG，自动适配二维码中心；裁剪后仍可随时重新调整。</text>
+    <view class="actions">
+      <button class="btn-primary" bindtap="cropApply">应用裁剪</button>
+      <button class="btn-soft" bindtap="cropClose">取消</button>
+    </view>
+  </view>
+</view>
+<canvas type="2d" id="cropCanvas" class="hidden-canvas"></canvas>

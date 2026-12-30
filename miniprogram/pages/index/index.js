@@ -1,14 +1,15 @@
 const qr = require('../../utils/qrcanvas.js');
 
 const FRAMES   = [['none', '无边框'], ['thin', '圆角细框'], ['double', '双线画框'], ['ticket', '邮票齿孔'], ['bracket', '四角装饰'], ['glow', '柔光外框']];
-const BG_MODES = [['solid', '纯色 / 线性渐变'], ['radial', '径向光晕'], ['grid', '细网格纹理'], ['dots', '波点纹理']];
+const BG_MODES = [['solid', '纯色 / 线性渐变'], ['radial', '径向光晕'], ['grid', '细网格纹理'], ['dots', '波点纹理'], ['blur-image', '模糊插图背景']];
+const EXPORT_TYPES = ['png', 'jpg', 'webp'];
 const SHAPES   = [['square', '方形'], ['circle', '圆形']];
 const WEIGHTS  = [400, 600, 700, 900];
 const TEXT_POS = ['顶部 + 底部', '仅顶部', '仅底部'];
 const TEXT_FONTS = [['sans', '现代无衬线'], ['serif', '优雅衬线'], ['kai', '手写楷体'], ['rounded', '圆润亲和'], ['mono', '等宽极客']];
 const NUM_KEYS = ['authIndex', 'dotIndex', 'cornerIndex', 'cornerDotIndex', 'shapeIndex', 'bgModeIndex', 'frameIndex',
   'textFontIndex', 'textArtIndex', 'weightIndex', 'textPosIndex', 'ecIndex', 'gradientAngle',
-  'logoSize', 'logoMargin', 'frameWidth', 'frameRadius', 'textSize', 'textSpacing', 'textOffset', 'qrMargin'];
+  'logoSize', 'logoMargin', 'frameWidth', 'frameRadius', 'textSize', 'textSpacing', 'textOffset', 'qrMargin', 'bgOverlay', 'exportIndex'];
 const CAPACITY = { L: 2953, M: 2331, Q: 1663, H: 1273 };
 
 function utf8Len(s) {
@@ -56,7 +57,8 @@ Page({
     cornerNames: qr.DOT_TYPES.map(x => x[1]),
     shapeNames: SHAPES.map(x => x[1]),
     frameNames: FRAMES.map(x => x[1]),
-    bgModeNames: BG_MODES.map(x => x[1]),
+    bgModeNames: BG_MODES.map(x => x[1]), bgImagePath: '', bgOverlay: 25,
+    exportNames: ['PNG 图片', 'JPEG 图片', 'WebP 图片'], exportIndex: 0,
     textArtNames: qr.TEXT_ARTS.map(x => x[1]), textArtIndex: 0,
     textFontNames: TEXT_FONTS.map(x => x[1]), textFontIndex: 0,
     weightNames: ['常规 400', '半粗 600', '加粗 700', '特粗 900'], weightIndex: 1,
@@ -64,7 +66,9 @@ Page({
     ecLevels: ['L · 约 7%', 'M · 约 15%', 'Q · 约 25%', 'H · 约 30%'], ecIndex: 2,
     gradientAngle: 45, bgQuietPlate: false,
     title: '', subtitle: '', textSize: 20, textSpacing: 1, textOffset: 0,
-    logoPath: '', logoSize: 18, logoMargin: 8,
+    logoPath: '', logoSize: 18, logoMargin: 8, logoHideDots: true,
+    cropOpen: false, cropSrc: '', cropShape: 'rounded', cropZoom: 100, cropScale: 1,
+    cropX: 0, cropY: 0, cropLeft: 0, cropTop: 0, cropBaseW: 260, cropBaseH: 260, cropPreview: '',
     qrMargin: 24,
     blocks: { preset: false, dots: false, color: false, logo: false, bg: false, frame: false, text: false, encode: false },
     allOpen: false,
@@ -92,6 +96,12 @@ Page({
       this._ctx.scale(scale, scale);
       this.refreshSummaries();
       this.generate();
+    });
+    wx.createSelectorQuery().select('#cropCanvas').fields({ node: true }).exec(res => {
+      if (res && res[0] && res[0].node) {
+        this._cropCanvas = res[0].node;
+        this._cropCtx = res[0].node.getContext('2d');
+      }
     });
     // 预览卡滚出视口时显示吸顶缩略条，与安卓端一致
     this._observer = wx.createIntersectionObserver(this).relativeToViewport({ top: 0 });
@@ -135,13 +145,131 @@ Page({
     wx.chooseMedia({
       count: 1, mediaType: ['image'],
       success: res => {
-        this.setData({ logoPath: res.tempFiles[0].tempFilePath }, () => { this.refreshSummaries(); this.generate(); });
+        const path = res.tempFiles[0].tempFilePath;
+        this._rawLogoPath = path;
+        this.setData({ logoPath: path, logoHideDots: true }, () => { this.refreshSummaries(); this.generate(); });
+        this.openCrop(path);
       }
     });
   },
 
   removeLogo() {
+    this._rawLogoPath = '';
     this.setData({ logoPath: '' }, () => { this.refreshSummaries(); this.generate(); });
+  },
+
+  chooseBgImage() {
+    wx.chooseMedia({
+      count: 1, mediaType: ['image'],
+      success: res => {
+        this.setData({ bgImagePath: res.tempFiles[0].tempFilePath, bgModeIndex: 4 }, () => { this.refreshSummaries(); this.generate(); });
+      }
+    });
+  },
+
+  removeBgImage() {
+    this.setData({ bgImagePath: '' }, () => { this.refreshSummaries(); this.generate(); });
+  },
+
+  noop() {},
+  cropClose() { this.setData({ cropOpen: false }); },
+
+  openCrop(src) {
+    const path = typeof src === 'string' ? src : this._rawLogoPath;
+    if (!path) return;
+    wx.getImageInfo({
+      src: path,
+      success: info => {
+        const V = 260, iw = info.width, ih = info.height;
+        const baseW = iw >= ih ? V * iw / ih : V;
+        const baseH = iw >= ih ? V : V * ih / iw;
+        this._cropInfo = { iw, ih, V, baseW, baseH };
+        this.setData({
+          cropSrc: path, cropBaseW: baseW, cropBaseH: baseH,
+          cropLeft: (V - baseW) / 2, cropTop: (V - baseH) / 2,
+          cropZoom: 100, cropScale: 1, cropX: 0, cropY: 0, cropPreview: '', cropOpen: true
+        }, () => this.renderCropPreview());
+      },
+      fail: () => wx.showToast({ title: '图片读取失败', icon: 'none' })
+    });
+  },
+
+  clampCrop(scale, x, y) {
+    const info = this._cropInfo;
+    if (!info) return { cropScale: scale, cropX: x, cropY: y };
+    const maxX = Math.max(0, (info.baseW * scale - info.V) / 2);
+    const maxY = Math.max(0, (info.baseH * scale - info.V) / 2);
+    return { cropScale: scale, cropX: Math.max(-maxX, Math.min(maxX, x)), cropY: Math.max(-maxY, Math.min(maxY, y)) };
+  },
+
+  setCropShape(e) {
+    this.setData({ cropShape: e.currentTarget.dataset.shape }, () => this.renderCropPreview());
+  },
+
+  onCropZoom(e) {
+    const zoom = Number(e.detail.value);
+    const c = this.clampCrop(zoom / 100, this.data.cropX, this.data.cropY);
+    this.setData(Object.assign({ cropZoom: zoom }, c), () => this.renderCropPreview());
+  },
+
+  cropTouchStart(e) {
+    const t = e.touches[0];
+    this._tx = t.clientX; this._ty = t.clientY;
+    this._cx = this.data.cropX; this._cy = this.data.cropY;
+  },
+
+  cropTouchMove(e) {
+    const t = e.touches[0];
+    const c = this.clampCrop(this.data.cropScale, this._cx + (t.clientX - this._tx), this._cy + (t.clientY - this._ty));
+    this.setData(c);
+    clearTimeout(this._cropTimer);
+    this._cropTimer = setTimeout(() => this.renderCropPreview(), 80);
+  },
+
+  cropTouchEnd() { this.renderCropPreview(); },
+
+  renderCropPreview() {
+    return new Promise(resolve => {
+      const info = this._cropInfo, d = this.data;
+      if (!info || !this._cropCanvas || !d.cropSrc) return resolve('');
+      const W = info.baseW * d.cropScale, H = info.baseH * d.cropScale, V = info.V;
+      const sxRatio = Math.max(0, ((W - V) / 2 - d.cropX) / W);
+      const syRatio = Math.max(0, ((H - V) / 2 - d.cropY) / H);
+      const swRatio = Math.min(1 - sxRatio, V / W), shRatio = Math.min(1 - syRatio, V / H);
+      const img = this._cropCanvas.createImage();
+      img.onload = () => {
+        const ctx = this._cropCtx, S = 256;
+        this._cropCanvas.width = S; this._cropCanvas.height = S;
+        ctx.clearRect(0, 0, S, S);
+        ctx.save();
+        const r = d.cropShape === 'circle' ? S / 2 : d.cropShape === 'rounded' ? S * 0.14 : 0;
+        ctx.beginPath();
+        if (r >= S / 2) ctx.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2);
+        else {
+          ctx.moveTo(r, 0); ctx.lineTo(S - r, 0); ctx.quadraticCurveTo(S, 0, S, r);
+          ctx.lineTo(S, S - r); ctx.quadraticCurveTo(S, S, S - r, S);
+          ctx.lineTo(r, S); ctx.quadraticCurveTo(0, S, 0, S - r);
+          ctx.lineTo(0, r); ctx.quadraticCurveTo(0, 0, r, 0);
+        }
+        ctx.closePath(); ctx.clip();
+        ctx.drawImage(img, info.iw * sxRatio, info.ih * syRatio, info.iw * swRatio, info.ih * shRatio, 0, 0, S, S);
+        ctx.restore();
+        wx.canvasToTempFilePath({
+          canvas: this._cropCanvas,
+          success: res => { this.setData({ cropPreview: res.tempFilePath }); resolve(res.tempFilePath); },
+          fail: () => resolve('')
+        });
+      };
+      img.onerror = () => resolve('');
+      img.src = d.cropSrc;
+    });
+  },
+
+  cropApply() {
+    this.renderCropPreview().then(path => {
+      if (path) this.setData({ logoPath: path, cropOpen: false }, () => { this.refreshSummaries(); this.generate(); });
+      else wx.showToast({ title: '裁剪失败', icon: 'none' });
+    });
   },
 
   scheduleGenerate() {
@@ -158,7 +286,7 @@ Page({
       dots: d.dotNames[d.dotIndex] + ' · ' + d.cornerNames[d.cornerIndex],
       color: (d.fgGrad || d.bgGrad) ? '渐变' : '纯色',
       logo: d.logoPath ? '已选择' : '未选择',
-      bg: d.bgModeNames[d.bgModeIndex],
+      bg: d.bgModeNames[d.bgModeIndex] + (d.bgModeIndex === 4 ? (d.bgImagePath ? ' · 已选' : ' · 未选') : ''),
       frame: d.frameNames[d.frameIndex],
       text: (d.title || d.subtitle) ? d.textArtNames[d.textArtIndex] + ' · ' + d.textSize + 'px' : '未添加',
       encode: ['L', 'M', 'Q', 'H'][d.ecIndex] + ' · 560px'
@@ -189,6 +317,7 @@ Page({
       fg: d.fg, bg: d.bg, fg2: d.fg2, bg2: d.bg2,
       fgGrad: d.fgGrad, bgGrad: d.bgGrad, gradientAngle: d.gradientAngle,
       bgMode: BG_MODES[d.bgModeIndex][0], bgQuietPlate: d.bgQuietPlate,
+      bgImagePath: d.bgModeIndex === 4 ? d.bgImagePath : '', bgOverlay: Number(d.bgOverlay),
       dot: qr.DOT_TYPES[d.dotIndex][0],
       cs: qr.DOT_TYPES[d.cornerIndex][0],
       cd: qr.DOT_TYPES[d.cornerDotIndex][0],
@@ -201,7 +330,7 @@ Page({
       textSize: Number(d.textSize), textWeight: WEIGHTS[d.weightIndex],
       textSpacing: Number(d.textSpacing), textOffset: Number(d.textOffset),
       textColor: d.textColor,
-      logoPath: d.logoPath, logoSize: Number(d.logoSize), logoMargin: Number(d.logoMargin),
+      logoPath: d.logoPath, logoSize: Number(d.logoSize), logoMargin: Number(d.logoMargin), logoHideDots: d.logoHideDots,
       margin: Number(d.qrMargin)
     };
   },
@@ -259,6 +388,7 @@ Page({
     if (!this._canvas) return;
     wx.canvasToTempFilePath({
       canvas: this._canvas,
+      fileType: EXPORT_TYPES[this.data.exportIndex] || 'png',
       success: res => {
         wx.saveImageToPhotosAlbum({
           filePath: res.tempFilePath,
