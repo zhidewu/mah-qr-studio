@@ -1,6 +1,6 @@
 {
   "name": "mah-qr-studio-desktop",
-  "version": "1.1.2",
+  "version": "1.4.1",
   "description": "码绘 QR Studio · Windows 桌面版（开源合规、纯本地运行）",
   "main": "main.js",
   "private": true,
@@ -20,7 +20,7 @@
     "productName": "码绘 QR Studio",
     "copyright": "Copyright © 2026 小吴",
     "directories": {
-      "output": "release/1.1.2-20261229",
+      "output": "release/1.4.1-20261230",
       "buildResources": "build"
     },
     "files": [
@@ -46,11 +46,11 @@
       "createStartMenuShortcut": true,
       "shortcutName": "码绘 QR Studio",
       "deleteAppDataOnUninstall": true,
-      "artifactName": "码绘QRStudio-${version}-20261229-安装版.${ext}"
+      "artifactName": "码绘QRStudio-${version}-20261230-安装版.${ext}"
     },
-    "artifactName": "码绘QRStudio-${version}-20261229.${ext}",
+    "artifactName": "码绘QRStudio-${version}-20261230.${ext}",
     "portable": {
-      "artifactName": "码绘QRStudio-${version}-20261229-便携版.${ext}"
+      "artifactName": "码绘QRStudio-${version}-20261230-便携版.${ext}"
     }
   }
 }

@@ -10,6 +10,8 @@
 
 - **隐私承诺**：所有计算在浏览器完成；无服务器、无 CDN、无 Cookie、无统计、无文件上传。
 - **许可**：自研代码采用「非商用免费 · 商用需授权」，商用需事先联系作者取得书面授权（见 `LICENSE`）；第三方库仍按各自 MIT / Apache-2.0 许可独立授权，见 `vendor/LICENSE-*.txt`，修补记录见 `vendor/PATCHES.txt`。
+- **免责声明**：本工具按「原样」提供，不附带任何担保；仅做本地编解码，不审核或背书二维码内容，扫码前请自行确认来源可信。完整 5 条见各端「关于 / 许可协议与隐私说明」页。
+- **源码仓库**：`https://github.com/zhidewu/mah-qr-studio`（私有，含四端源码与文档；如需协作请通过作者公开渠道申请访问权限）。
 - **商标提示**：「QR Code」为 DENSO WAVE INCORPORATED 注册商标。
 
 ## 2. 功能总览
@@ -116,14 +118,14 @@ QRS1;1;<序号>;<总片数>;<文件ID>;<编码g|r>;<文件名Base64>;<MIME Base6
 
 ## 8. Windows 桌面版
 
-- **产物**（当前 1.1.2，旧版在 `release/archive/` 隔离留档）：`MaH\exe\release\码绘QRStudio-1.1.2-20261229-便携版.exe`（免安装，77 MB）与 `码绘QRStudio-1.1.2-20261229-安装版.exe`（NSIS 安装向导，84 MB）；图标与网站标志同源。
+- **产物**（当前 1.4.1，与网站/安卓/小程序版本统一；旧版在 `release/archive/` 隔离留档）：`MaH\exe\release\码绘QRStudio-1.4.1-20261230-便携版.exe`（免安装，77 MB）与 `码绘QRStudio-1.4.1-20261230-安装版.exe`（NSIS 安装向导，84 MB）；图标与网站标志同源。
 - **技术**：Electron 33.4.11 + electron-builder 26.18.0；主进程启动仅监听 `127.0.0.1` 的随机端口静态服务加载 `app/`，使 Web Worker、剪贴板、摄像头在安全上下文中可用，且零外部网络请求。
 - **重新构建**：在 `MaH\exe` 下执行 `npm run dist`（自动先运行 `sync-app.js` 从 `MaH\html` 同步站点，再打包）；开发预览用 `npm start`。
 - **验证**：打包版已通过中文/Emoji 往返、Worker 线程池解码、内置插图裁剪、零外部请求等端到端冒烟测试。
 
 ## 9. Android 版
 
-- **产物**（只增不覆盖，旧版在 `release/archive/` 隔离留档）：`MaH\android\release\码绘QRStudio-1.1.2-20261229-release.apk`（3.0 MB，自签名发布版，v1+v2 签名校验通过）与 `码绘QRStudio-1.1.2-20261229-debug.apk`（3.8 MB，调试版）。
+- **产物**（当前 1.4.1 / versionCode 5，只增不覆盖，旧版在 `release/archive/` 隔离留档）：`MaH\android\release\码绘QRStudio-1.4.1-20261230-release.apk`（3.0 MB，自签名发布版，v1+v2 签名校验通过）与 `码绘QRStudio-1.4.1-20261230-debug.apk`（3.8 MB，调试版）。
 - **技术**：Capacitor 6.2.4 + Android SDK 34（JDK 17）；`capacitor.config.json` 配置 `appId=com.mah.qrstudio`、`androidScheme=https`，`AndroidManifest.xml` 声明可选 CAMERA 权限；启动器图标按 `index.html` 品牌 SVG 逐像素生成（自适应图标前景/圆形/方形三套）。
 - **移动端专属排版**（≤680px / 原生 App）：顶部栏只保留品牌与主题切换，主导航改为底部固定 3 Tab（生成 / 扫码 / 说明）并适配 `safe-area-inset-bottom`；二维码预览限高 220px 让操作按钮一屏可见；输入框固定 16px 防安卓聚焦缩放；扫码页导入区排在结果区之前、去掉无法使用的剪贴板粘贴入口，只保留「从相册选择图片」与「开启摄像头扫描」；切换视图自动回到顶部。
 - **原生「关于」页**：移动端与原生 App 用 `.about-native` 与 `.footer-native` 替换网站式长页脚，呈现应用图标/版本号、隐私与权限分组设置列表、可展开的许可协议与第三方组件清单、极简版权行；桌面网站仍显示完整许可与隐私说明、开源组件表与作者签名。宽屏桌面横版保持左右两栏不变。

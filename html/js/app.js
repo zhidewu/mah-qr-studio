@@ -1061,6 +1061,19 @@
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleLicense(); }
       });
     }
+    [['aboutDisclaimerToggle', 'aboutDisclaimerDetails'], ['aboutRepoToggle', 'aboutRepoDetails']].forEach(([btnId, boxId]) => {
+      const btn = $(btnId), box = $(boxId);
+      if (!btn || !box) return;
+      const toggle = () => {
+        box.classList.toggle('hidden');
+        const chev = btn.querySelector('.settings-chevron');
+        if (chev) chev.textContent = box.classList.contains('hidden') ? '›' : '⌄';
+      };
+      btn.addEventListener('click', toggle);
+      btn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    });
+    const copyRepo = $('copyRepoBtn');
+    if (copyRepo) copyRepo.addEventListener('click', () => copyText('https://github.com/zhidewu/mah-qr-studio'));
 
     // 下拉选项
     U.DOT_TYPES.forEach(([v, t]) => $('dotType').appendChild(new Option(t, v)));

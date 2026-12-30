@@ -1,6 +1,6 @@
 {
   "name": "mah-qr-studio-android",
-  "version": "1.1.2",
+  "version": "1.4.1",
   "description": "码绘 QR Studio · Android 版（Capacitor 封装，纯本地运行）",
   "private": true,
   "author": "小吴",
