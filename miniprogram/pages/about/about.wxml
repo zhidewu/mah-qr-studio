@@ -7,7 +7,7 @@
         <strong>码绘 QR Studio</strong>
         <span>本地创意二维码工具</span>
       </view>
-      <text class="app-version">v1.4.0</text>
+      <text class="app-version">v1.4.1</text>
     </view>
   </view>
 
@@ -46,12 +46,24 @@
       <view class="settings-license-row"><text>本项目自研代码</text><em>非商用免费</em></view>
       <text class="settings-license-note">商用须事先联系作者获取书面授权，联系方式请通过项目发布渠道获取。</text>
       <view class="settings-license-row"><text>qrcode-generator 1.5.2</text><em>MIT</em></view>
-      <view class="settings-license-row"><text>jsQR 1.4.0</text><em>Apache-2.0</em></view>
+      <view class="settings-license-row"><text>jsQR 1.4.1</text><em>Apache-2.0</em></view>
       <text class="settings-license-note">协议与第三方许可证全文随应用打包；「QR Code」为 DENSO WAVE INCORPORATED 注册商标。</text>
+    </view>
+    <view class="settings-row" bindtap="toggleDisclaimer">
+      <view class="settings-row-icon">免</view>
+      <view class="settings-row-main"><strong>免责声明</strong><span>按「原样」提供，请自行核验扫码结果</span></view>
+      <text class="settings-chevron">›</text>
+    </view>
+    <view wx:if="{{disclaimerOpen}}" class="settings-license">
+      <text class="settings-license-note">1. 本工具按「原样」提供，不附带任何明示或默示担保；作者不对因使用、修改或分发本工具产生的任何直接或间接损失承担责任。</text>
+      <text class="settings-license-note">2. 二维码内容由用户自行输入或来自外部图片，本工具仅做本地编码与解码，不审核、不背书其内容。扫码前请自行确认来源可信，尤其警惕链接、支付与 Wi-Fi 凭据。</text>
+      <text class="settings-license-note">3. 装饰美化（渐变、插图、边框、艺术文字等）可能影响部分设备的识别率，重要用途请先用「去扫码验证」或真机测试。</text>
+      <text class="settings-license-note">4. 非商业用途免费；任何商业使用须事先取得作者书面授权，详见「许可协议」与随包 LICENSE 文件。第三方组件按各自许可证独立授权。</text>
+      <text class="settings-license-note">5. 「QR Code」为 DENSO WAVE INCORPORATED 注册商标，本工具与其无隶属或授权关系。</text>
     </view>
     <view class="settings-row">
       <view class="settings-row-icon">版</view>
-      <view class="settings-row-main"><strong>版本</strong><span>1.4.0</span></view>
+      <view class="settings-row-main"><strong>版本</strong><span>1.4.1</span></view>
     </view>
     <view class="settings-row">
       <view class="settings-row-icon">作</view>
