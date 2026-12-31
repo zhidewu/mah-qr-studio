@@ -11,7 +11,7 @@
 - **隐私承诺**：所有计算在浏览器完成；无服务器、无 CDN、无 Cookie、无统计、无文件上传。
 - **许可**：自研代码采用「非商用免费 · 商用需授权」，商用需事先联系作者取得书面授权（见 `LICENSE`）；第三方库仍按各自 MIT / Apache-2.0 许可独立授权，见 `vendor/LICENSE-*.txt`，修补记录见 `vendor/PATCHES.txt`。
 - **免责声明**：本工具按「原样」提供，不附带任何担保；仅做本地编解码，不审核或背书二维码内容，扫码前请自行确认来源可信。完整 5 条见各端「关于 / 许可协议与隐私说明」页。
-- **源码仓库**：`https://github.com/zhidewu/mah-qr-studio`（私有，含四端源码与文档；如需协作请通过作者公开渠道申请访问权限）。
+- **源码仓库**：`https://github.com/zhidewu/mah-qr-studio`（公开，仅存放网站 `html/` 源码）；在线访问：`https://zhidewu.github.io/mah-qr-studio/`。
 - **商标提示**：「QR Code」为 DENSO WAVE INCORPORATED 注册商标。
 
 ## 2. 功能总览

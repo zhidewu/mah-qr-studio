@@ -1,53 +1,49 @@
-# 码绘 QR Studio（MaH）
+# 码绘 QR Studio（网站版）
 
-纯本地运行的创意二维码生成与解析工具，提供网站、Windows 桌面、Android 与微信小程序四种形态。
+纯本地运行的创意二维码生成与解析网站：把文本、链接、Wi-Fi、名片、媒体与任意文件编码为二维码并支持艺术美化，同时提供二维码解析与分片还原。零后端、零外部请求、离线可用。
 
-## 许可
+## 在线访问
 
-**非商用免费 · 商用需授权**（见 `html/LICENSE` 与 `miniprogram/LICENSE`）。个人、教育、研究及非商业用途可免费使用、修改与分发，须保留版权声明与协议全文；任何商业使用须事先联系作者取得书面授权（联系方式请通过项目发布渠道获取）。
+**https://zhidewu.github.io/mah-qr-studio/**
 
-本项目**不是 MIT / OSI 开源协议**。第三方依赖（qr-code-styling、qrcode-generator、jsQR、JSZip）仍按各自 MIT / Apache-2.0 独立授权，许可全文见 `html/vendor/LICENSE-*.txt`，二次开发修补记录见 `html/vendor/PATCHES.txt`。
-
-「QR Code」为 DENSO WAVE INCORPORATED 注册商标。
-
-## 目录结构
-
-| 目录 | 说明 | 内容源 |
-|---|---|---|
-| `html/` | 网站版，唯一功能与视觉基线；可直接双击 `index.html` 离线运行 | 源 |
-| `exe/` | Windows 桌面版（Electron + 127.0.0.1 本地服务） | 由 `html/` 同步 |
-| `android/` | Android 版（Capacitor WebView） | 由 `html/` 同步 |
-| `miniprogram/` | 微信小程序原生实现（个人主体不支持 web-view，故为原生 1:1 复刻） | 独立 |
+由 GitHub Pages 自动托管（`main` 分支 `html/` 目录，通过 `.github/workflows/pages.yml` 部署）。也可以把 `html/` 目录下载到本地，直接双击 `html/index.html` 离线使用。
 
 ## 功能概览
 
-- **内容编码**：文本、链接、Wi-Fi、vCard 名片、邮件、短信、地理坐标、日历、书签；网站/桌面/安卓另支持媒体与任意文件 Gzip 压缩 + 多码分片 + ZIP 打包。
-- **创意美化**：12 套艺术预设、6 种码点、定位角形状、渐变、边框、背景纹理、中心插图（1:1 居中裁剪）、艺术文字、编码参数。
-- **扫码解析**：相册图片与摄像头解码、结果分类、分片重组还原；「去扫码验证」真实解码当前生成结果。
-- **隐私**：纯本地计算，无后端、无 CDN、无统计、无 Cookie、无外部网络请求。
+- **内容编码**：文本、链接、Wi-Fi、vCard 名片、邮件、短信、地理坐标、日历、书签；媒体与任意文件支持 Gzip 压缩 + 多码分片 + ZIP 打包。
+- **创意美化**：12 套艺术预设、6 种码点、定位角形状、渐变、边框、背景纹理、中心插图（1:1 居中裁剪）、艺术文字、纠错等级等编码参数。
+- **扫码解析**：相册图片、摄像头、剪贴板粘贴识别；Worker 池多线程解码与进度条；结果去重分页；分片重组还原；「去扫码验证」真实解码当前生成结果。
+- **隐私**：所有计算在浏览器本地完成，无服务器、无 CDN、无 Cookie、无统计、无外部网络请求。
 
-## 仓库与发布（GitHub）
+## 目录结构
 
-- 仓库地址：<https://github.com/zhidewu/mah-qr-studio>（私有）。
-- **仓库只放源代码**：`*.exe`、`*.apk`、`*.zip`、签名、工具链、`release/` 暂存目录及同步副本均在 `.gitignore` 中排除，不入库。
-- **各版本产物放 GitHub Releases**：每次发布打标签 `vX.Y.Z`（如 `v1.4.1`），在该标签的 Release 中附上 Windows 便携版/安装版、Android 发布包/调试包、Web 离线包、小程序源码包。附件名用 ASCII（GitHub 会过滤非 ASCII 文件名），例如 `MaH-QRStudio-1.4.1-20261230-Windows-Portable.exe`。
-- **分支**：`main` 为唯一开发主线；每个发布版本另有 `release/X.Y.Z` 维护分支（如 `release/1.4.1`），与同名标签指向同一提交，用于旧版本修补。
+| 路径 | 说明 |
+|---|---|
+| `html/` | 网站源码（唯一功能与视觉基线，也是 GitHub Pages 的发布目录） |
+| `html/index.html`、`html/css/`、`html/js/` | 页面、样式与业务脚本（生成、美化、扫码、分片等） |
+| `html/vendor/` | 本地化第三方依赖：qr-code-styling、qrcode-generator、jsQR、JSZip 及其许可 |
+| `html/tests/e2e.js` | 端到端自测脚本（`cd html && npm test`） |
+| `html/README.md`、`html/注意事项.md` | 详细项目说明与二次开发避坑 |
+| `.github/workflows/pages.yml` | GitHub Pages 自动部署工作流 |
 
-```bash
-# 发布新版本示例
-git tag -a vX.Y.Z -m "码绘 QR Studio X.Y.Z"
-git branch release/X.Y.Z
-git push origin main release/X.Y.Z vX.Y.Z
-gh release create vX.Y.Z --title "码绘 QR Studio X.Y.Z" --notes-file release/vX.Y.Z/RELEASE_NOTES.md <产物文件...>
-```
+> 本仓库只存放网站（`html/`）源码。Windows 桌面版、Android 版、微信小程序等端的构建产物发布在 [Releases](https://github.com/zhidewu/mah-qr-studio/releases)。
 
-## 构建
+## 本地开发
 
 ```bash
-# 网站：直接打开 html/index.html，或在 html/ 下 npm start
-# Windows 桌面：cd exe && npm install && npm run dist
-# Android：cd android && npm install && npx cap sync android && cd android && ./gradlew.bat assembleRelease
-# 小程序：用微信开发者工具导入 miniprogram/ 目录
+cd html
+npm start          # http://127.0.0.1:8765 本地预览
+npm test           # 端到端自测（需先安装依赖）
 ```
 
-详细注意事项与二次开发避坑见 `html/README.md` 与 `html/注意事项.md`。
+## 许可
+
+自研代码采用 **非商用免费 · 商用需授权**（见 `html/LICENSE`）：个人、教育、研究及非商业用途可免费使用、修改与分发，须保留版权声明与协议全文；任何商业使用须事先联系作者取得书面授权（联系方式请通过项目发布渠道获取）。
+
+本项目**不是 MIT / OSI 开源协议**。第三方依赖（qr-code-styling、qrcode-generator、jsQR、JSZip）仍按各自 MIT / Apache-2.0 独立授权，许可全文见 `html/vendor/LICENSE-*.txt`，修补记录见 `html/vendor/PATCHES.txt`。
+
+「QR Code」为 DENSO WAVE INCORPORATED 注册商标。
+
+## 免责声明
+
+本工具按「原样」提供，不附带任何明示或默示担保；仅做本地编解码，不审核或背书二维码内容，请勿用于违法违规用途，扫码前请自行确认来源可信。完整条款见网站内「许可协议与隐私说明」。

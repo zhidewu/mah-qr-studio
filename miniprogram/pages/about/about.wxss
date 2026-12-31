@@ -1,2 +1,0 @@
-/* 与网站/安卓端逐像素同源的品牌图标 */
-.app-about-icon { width: 72rpx; height: 72rpx; flex: none; display: block; }
