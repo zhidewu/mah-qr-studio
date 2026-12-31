@@ -30,3 +30,6 @@ cnf
 *.cnf
 local.properties
 **/local.properties
+
+# 本地 Release 暂存目录（产物通过 GitHub Releases 分发）
+release/
