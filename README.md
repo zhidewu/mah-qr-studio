@@ -26,6 +26,21 @@
 - **扫码解析**：相册图片与摄像头解码、结果分类、分片重组还原；「去扫码验证」真实解码当前生成结果。
 - **隐私**：纯本地计算，无后端、无 CDN、无统计、无 Cookie、无外部网络请求。
 
+## 仓库与发布（GitHub）
+
+- 仓库地址：<https://github.com/zhidewu/mah-qr-studio>（私有）。
+- **仓库只放源代码**：`*.exe`、`*.apk`、`*.zip`、签名、工具链、`release/` 暂存目录及同步副本均在 `.gitignore` 中排除，不入库。
+- **各版本产物放 GitHub Releases**：每次发布打标签 `vX.Y.Z`（如 `v1.4.1`），在该标签的 Release 中附上 Windows 便携版/安装版、Android 发布包/调试包、Web 离线包、小程序源码包。附件名用 ASCII（GitHub 会过滤非 ASCII 文件名），例如 `MaH-QRStudio-1.4.1-20261230-Windows-Portable.exe`。
+- **分支**：`main` 为唯一开发主线；每个发布版本另有 `release/X.Y.Z` 维护分支（如 `release/1.4.1`），与同名标签指向同一提交，用于旧版本修补。
+
+```bash
+# 发布新版本示例
+git tag -a vX.Y.Z -m "码绘 QR Studio X.Y.Z"
+git branch release/X.Y.Z
+git push origin main release/X.Y.Z vX.Y.Z
+gh release create vX.Y.Z --title "码绘 QR Studio X.Y.Z" --notes-file release/vX.Y.Z/RELEASE_NOTES.md <产物文件...>
+```
+
 ## 构建
 
 ```bash
